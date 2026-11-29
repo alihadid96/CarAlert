@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="data:,">
+<title>CarAlert – تنبيه صاحب السيارة</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<main class="wrap">
+  <header class="brand">
+    <div class="logo" aria-hidden="true">🚗</div>
+    <div>
+      <div class="brand-name">CarAlert</div>
+      <div class="brand-sub" id="carDesc">تنبيه صاحب السيارة دون معرفة رقمه</div>
+    </div>
+  </header>
+
+  <section id="formView" class="card" hidden>
+    <h1>مرحباً! كيف يمكنني مساعدتك بخصوص هذه السيارة؟</h1>
+    <form id="alertForm" novalidate>
+      <div class="options" role="radiogroup" aria-label="نوع التنبيه">
+        <label class="opt"><input type="radio" name="type" value="double_parked"><span><b>🚗</b>صافف رتل ثاني، ممكن تحرك سيارتك؟</span></label>
+        <label class="opt"><input type="radio" name="type" value="window_open"><span><b>🪟</b>نسيت الشباك مفتوح.</span></label>
+        <label class="opt"><input type="radio" name="type" value="door_open"><span><b>🚪</b>نسيت الباب مفتوح.</span></label>
+        <label class="opt"><input type="radio" name="type" value="hit"><span><b>⚠️</b>بالغلط ضربت سيارتك.</span></label>
+        <label class="opt"><input type="radio" name="type" value="other"><span><b>🆘</b>أمر آخر.</span></label>
+      </div>
+      <div id="otherBox" class="other" hidden>
+        <label for="message">صف المشكلة باختصار</label>
+        <textarea id="message" maxlength="300" rows="3" placeholder="مثال: الأضواء مشتعلة"></textarea>
+        <div class="count"><span id="msgCount">0</span>/300</div>
+      </div>
+      <!-- honeypot: humans never see or fill this -->
+      <input type="text" name="website" id="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p id="error" class="error" role="alert" hidden></p>
+      <button type="submit" id="sendBtn" class="send" disabled>إرسال التنبيه</button>
+      <p class="privacy">🔒 لن يتم إظهار أي معلومات شخصية عن صاحب السيارة، ولن يظهر رقمك له.</p>
+    </form>
+  </section>
+
+  <section id="doneView" class="card center" hidden>
+    <div class="big-icon">✅</div>
+    <h1>تم إرسال التنبيه بنجاح، شكراً لك.</h1>
+    <p class="muted">رقم التنبيه: <b id="alertRef" dir="ltr"></b></p>
+    <p class="muted" id="alertTime"></p>
+    <p class="muted">سيصل التنبيه لصاحب السيارة فوراً، وإذا لم يطّلع عليه خلال دقيقة سيتم تنبيهه بشكل أقوى.</p>
+  </section>
+
+  <section id="msgView" class="card center" hidden>
+    <div class="big-icon" id="msgIcon">⏳</div>
+    <h1 id="msgTitle">جارٍ التحميل…</h1>
+    <p class="muted" id="msgText"></p>
+  </section>
+
+  <footer class="foot">CarAlert · مجاني ومفتوح المصدر</footer>
+</main>
+<script src="/static/scan.js" defer></script>
+</body>
+</html>

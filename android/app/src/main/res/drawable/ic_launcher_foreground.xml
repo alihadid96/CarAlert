@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="30" android:translateY="30">
+        <!-- car -->
+        <path android:fillColor="#FFFFFFFF"
+            android:pathData="M37.9,10.0C37.4,8.6 36.0,7.5 34.5,7.5L13.5,7.5C12.0,7.5 10.6,8.6 10.1,10.0L5.0,25.0L5.0,43.0C5.0,44.7 6.3,46.0 8.0,46.0L10.0,46.0C11.7,46.0 13.0,44.7 13.0,43.0L13.0,41.0L35.0,41.0L35.0,43.0C35.0,44.7 36.3,46.0 38.0,46.0L40.0,46.0C41.7,46.0 43.0,44.7 43.0,43.0L43.0,25.0ZM13.5,33.0C11.6,33.0 10.0,31.4 10.0,29.5S11.6,26.0 13.5,26.0 17.0,27.6 17.0,29.5 15.4,33.0 13.5,33.0ZM34.5,33.0C32.6,33.0 31.0,31.4 31.0,29.5S32.6,26.0 34.5,26.0 38.0,27.6 38.0,29.5 36.4,33.0 34.5,33.0ZM10.0,22.0L13.5,11.5L34.5,11.5L38.0,22.0Z" />
+        <!-- bell badge -->
+        <path android:fillColor="#FFFACC15"
+            android:pathData="M44,0a8,8 0,1 1,-0.01 0z" />
+    </group>
+</vector>
