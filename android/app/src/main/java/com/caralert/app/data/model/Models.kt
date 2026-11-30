@@ -1,6 +1,6 @@
 package com.caralert.app.data.model
 
-import com.google.gson.JsonObject
+import com.google.gson.JsonElement
 
 data class User(val id: String, val name: String, val email: String, val phone: String?, val lang: String?)
 data class AuthResponse(val token: String, val user: User)
@@ -23,7 +23,7 @@ data class AlertItem(
     val type: String, val message: String?,
     val createdAt: String, val acknowledgedAt: String?, val ackVia: String?,
     val escalationState: String, val escalateAt: String?, val escalatedAt: String?,
-    val notifyResult: JsonObject?, val escalationResult: JsonObject?,
+    val notifyResult: JsonElement?, val escalationResult: JsonElement?,
 )
 data class AckResponse(val ok: Boolean, val changed: Boolean, val alert: AlertItem?)
 

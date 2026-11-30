@@ -231,8 +231,8 @@ fun AlertDetailScreen(alertId: String, onBack: () -> Unit) {
                             Icon(Icons.Filled.Call, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.call_customer) + "  " + p)
                         }
                     }
-                    a.notifyResult?.let { SectionCard(title = stringResource(R.string.delivery)) { Text(prettyResult(it.toString()), style = MaterialTheme.typography.bodySmall) } }
-                    a.escalationResult?.let { SectionCard(title = stringResource(R.string.escalation)) { Text(prettyResult(it.toString()), style = MaterialTheme.typography.bodySmall) } }
+                    a.notifyResult?.takeIf { it.isJsonObject }?.let { SectionCard(title = stringResource(R.string.delivery)) { Text(prettyResult(it.toString()), style = MaterialTheme.typography.bodySmall) } }
+                    a.escalationResult?.takeIf { it.isJsonObject }?.let { SectionCard(title = stringResource(R.string.escalation)) { Text(prettyResult(it.toString()), style = MaterialTheme.typography.bodySmall) } }
                 }
             }
         }

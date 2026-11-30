@@ -43,6 +43,7 @@ export async function acknowledge(alertId, via) {
        escalation_state = CASE WHEN escalation_state = 'scheduled' THEN 'cancelled' ELSE escalation_state END
      WHERE id = $1 AND acknowledged_at IS NULL RETURNING id, user_id`, [alertId, via]);
   if (!r.rowCount) return false;
+  console.log(`[alert] ${alertId} acknowledged via ${via}`);
   const { user_id } = r.rows[0];
   // Stop any alarm on the admin's phone
   pushToUser(user_id, 'owner', { kind: 'dismiss', alertId }).catch(() => {});
@@ -152,6 +153,7 @@ async function tick() {
     for (const a of notify.rows) {
       const res = await runNotify(a).catch((e) => ({ error: e.message }));
       await q(`UPDATE alerts SET notify_state='done', notify_result=$2 WHERE id=$1`, [a.id, res]);
+      console.log(`[alert] ${a.ref} notified: ${JSON.stringify(res)}`);
     }
 
     const due = await q(
@@ -163,6 +165,7 @@ async function tick() {
       const res = await runEscalation(a).catch((e) => ({ error: e.message }));
       await q(`UPDATE alerts SET escalation_state='done', escalated_at=now(),
                  escalation_result = COALESCE(escalation_result,'{}'::jsonb) || $2::jsonb WHERE id=$1`, [a.id, JSON.stringify(res)]);
+      console.log(`[alert] ${a.ref} ESCALATED: ${JSON.stringify(res)}`);
     }
   } catch (e) {
     console.error('[worker]', e.message);
