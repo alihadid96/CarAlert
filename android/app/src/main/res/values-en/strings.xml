@@ -160,7 +160,7 @@
     <string name="customer_not_linked_warning">Customer hasn\'t linked Telegram – the alert did not reach them!</string>
     <string name="customer_channel_title">How customers are notified</string>
     <string name="customer_channel_desc">Customers need no app: alerts reach them for free through the Telegram bot with an acknowledge button.</string>
-    <string name="escalation_explain">If the customer doesn't press “Seen” in time: an urgent message repeats every 30 s (3 times) until they press it, and you get an alarm with their number.</string>
+    <string name="escalation_explain">If the customer doesn\'t press “Seen” in time: an urgent message repeats every 30 s (3 times) until they press it, and you get an alarm with their number.</string>
     <string name="admin_notifs_title">What you (the admin) receive</string>
     <string name="admin_on_escalation">Alarm when a customer doesn\'t respond</string>
     <string name="admin_on_escalation_desc">Loud full-screen alarm with a call-customer button.</string>
