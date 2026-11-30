@@ -118,11 +118,13 @@ async function runNotify(alert) {
 async function runEscalation(alert) {
   const ctx = await loadContext(alert);
   const result = {};
+  const round = alert.escalation_count + 1, total = config.reminderCount;
   if (ctx.customer_chat) {
     result.customerTelegram = await sendTelegram(ctx.customer_chat,
-      `🚨🚨 <b>تنبيه عاجل – لم تطّلع عليه بعد!</b>\n🚗 ${esc(carLabel(ctx))}\n${esc(alertText(alert.type))}` +
-      (alert.message ? `\n📝 ${esc(alert.message)}` : '') + `\n🆔 ${alert.ref}`, alert.id);
+      `🚨🚨 <b>تنبيه عاجل – لم تطّلع عليه بعد!</b>${total > 1 ? ` (${round}/${total})` : ''}\n🚗 ${esc(carLabel(ctx))}\n${esc(alertText(alert.type))}` +
+      (alert.message ? `\n📝 ${esc(alert.message)}` : '') + `\n🆔 ${alert.ref}\n\nاضغط «تم الاطلاع» لإيقاف التذكير.`, alert.id);
   }
+  if (round > 1) return result;   // the admin is alerted once (first round only)
   if (ctx.push_enabled !== false && ctx.admin_on_escalation) {
     result.adminAlarm = await pushToUser(alert.user_id, 'owner', adminData('escalation', alert, ctx)).catch((e) => ({ ok: false, reason: e.message }));
   }
@@ -144,7 +146,7 @@ async function tick() {
   try {
     // Recover jobs interrupted by a crash/restart
     await q(`UPDATE alerts SET notify_state='queued' WHERE notify_state='sending' AND created_at < now() - interval '30 seconds'`);
-    await q(`UPDATE alerts SET escalation_state='scheduled' WHERE escalation_state='running' AND acknowledged_at IS NULL AND escalate_at < now() - interval '30 seconds' AND escalated_at IS NULL`);
+    await q(`UPDATE alerts SET escalation_state='scheduled' WHERE escalation_state='running' AND acknowledged_at IS NULL AND escalate_at < now() - interval '60 seconds'`);
 
     const notify = await q(
       `UPDATE alerts SET notify_state='sending' WHERE id IN (
@@ -163,8 +165,15 @@ async function tick() {
        RETURNING *`);
     for (const a of due.rows) {
       const res = await runEscalation(a).catch((e) => ({ error: e.message }));
-      await q(`UPDATE alerts SET escalation_state='done', escalated_at=now(),
-                 escalation_result = COALESCE(escalation_result,'{}'::jsonb) || $2::jsonb WHERE id=$1`, [a.id, JSON.stringify(res)]);
+      // Schedule the next reminder unless this was the last one or the alert was acknowledged meanwhile
+      await q(`UPDATE alerts SET
+                 escalation_count = escalation_count + 1,
+                 escalated_at = COALESCE(escalated_at, now()),
+                 escalation_result = CASE WHEN escalation_count = 0 THEN COALESCE(escalation_result,'{}'::jsonb) || $2::jsonb
+                                          ELSE COALESCE(escalation_result,'{}'::jsonb) || jsonb_build_object('reminder' || (escalation_count + 1), $2::jsonb) END,
+                 escalation_state = CASE WHEN acknowledged_at IS NULL AND escalation_count + 1 < $3 THEN 'scheduled' ELSE 'done' END,
+                 escalate_at = CASE WHEN acknowledged_at IS NULL AND escalation_count + 1 < $3 THEN now() + make_interval(secs => $4) ELSE escalate_at END
+               WHERE id=$1`, [a.id, JSON.stringify(res), config.reminderCount, config.reminderIntervalSeconds]);
       console.log(`[alert] ${a.ref} ESCALATED: ${JSON.stringify(res)}`);
     }
   } catch (e) {
@@ -178,7 +187,7 @@ export function kickWorker() { setImmediate(tick); }
 /** On startup, anything left "in progress" by a crashed process is re-queued immediately. */
 export async function recoverInterrupted() {
   const n = await q(`UPDATE alerts SET notify_state='queued' WHERE notify_state='sending'`);
-  const e = await q(`UPDATE alerts SET escalation_state='scheduled' WHERE escalation_state='running' AND escalated_at IS NULL AND acknowledged_at IS NULL`);
+  const e = await q(`UPDATE alerts SET escalation_state='scheduled' WHERE escalation_state='running' AND acknowledged_at IS NULL`);
   if (n.rowCount || e.rowCount) console.log(`[worker] recovered ${n.rowCount} notifications, ${e.rowCount} escalations`);
 }
 export async function startWorker() { await recoverInterrupted().catch((err) => console.error('[worker] recover', err.message)); if (!timer) timer = setInterval(tick, 1000); tick(); }

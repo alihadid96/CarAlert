@@ -38,7 +38,7 @@ Backend stores the alert (+60 s deadline) in PostgreSQL; the worker immediately:
         │
         ├─ customer presses the button (or the admin acks in the app) → escalation cancelled
         └─ no acknowledgement within 60 s → ESCALATION
-              ├─► urgent second Telegram message to the customer
+              ├─► urgent Telegram message to the customer, repeated every 30 s (3 total) until acknowledged
               └─► full-screen alarm on the ADMIN's phone with the customer's name + Call button
 ```
 

@@ -91,7 +91,7 @@ async function handleUpdate(u, onAck) {
       if (c.rowCount) {
         const cars = (await q('SELECT name, brand, model, color FROM cars WHERE customer_id=$1 ORDER BY created_at', [c.rows[0].id])).rows;
         const list = cars.length ? cars.map((x) => `🚗 ${esc([x.name, x.brand, x.model, x.color].filter(Boolean).join(' · '))}`).join('\n') : '';
-        return reply(chatId, `✅ أهلاً ${esc(c.rows[0].name)}! تم تفعيل تنبيهات CarAlert.\nعندما يمسح أحدهم الملصق على سيارتك ستصلك رسالة هنا فوراً، اضغط «تم الاطلاع» عند قراءتها.\n${list}\n\n⚠️ لا تحذف هذه المحادثة ولا توقف البوت.`);
+        return reply(chatId, `✅ أهلاً ${esc(c.rows[0].name)}! تم تفعيل تنبيهات CarAlert.\nعندما يمسح أحدهم الملصق على سيارتك ستصلك رسالة هنا فوراً، اضغط «تم الاطلاع» عند قراءتها.\n${list}\n\n🔔 <b>مهم:</b> ضع نغمة قوية مميزة لهذه المحادثة حتى تنتبه للتنبيه فوراً:\nاضغط على اسم البوت في الأعلى ← الإشعارات ← النغمة (Sound) ← اختر نغمة عالية.\n\n⚠️ لا تكتم هذه المحادثة ولا تحذفها ولا توقف البوت.`);
       }
       return reply(chatId, '❌ رابط التفعيل غير صالح أو استُخدم من قبل. اطلب رابطاً جديداً من مقدم الخدمة.');
     }

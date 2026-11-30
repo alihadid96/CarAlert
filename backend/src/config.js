@@ -10,6 +10,9 @@ export const config = {
   appSecret: env.APP_SECRET || '',               // HMAC key for captcha challenges & IP hashing
   trustProxy: bool(env.TRUST_PROXY, true),
   escalationDefaultSeconds: Number(env.ESCALATION_SECONDS || 60),
+  // After the first escalation, keep reminding the customer on Telegram until acknowledged
+  reminderCount: Math.max(1, Number(env.REMINDER_COUNT || 3)),            // total urgent messages
+  reminderIntervalSeconds: Math.max(5, Number(env.REMINDER_INTERVAL_SECONDS || 30)),
   powDifficulty: Number(env.POW_DIFFICULTY || 14), // leading zero bits; 14 ≈ 16k hashes ≈ 1–2 s on a phone
   firebase: {
     serviceAccountFile: env.FIREBASE_SERVICE_ACCOUNT_FILE || '',

@@ -28,7 +28,7 @@ function startServer() {
     JWT_SECRET: 'x'.repeat(40), APP_SECRET: 'y'.repeat(40), POW_DIFFICULTY: '8', SUBMIT_RATE_LIMIT: '200',
     FCM_MOCK: 'true', FCM_MOCK_FILE: outboxFile,
     FIREBASE_API_KEY: 'k', FIREBASE_APP_ID: 'a', FIREBASE_PROJECT_ID: 'p', FIREBASE_SENDER_ID: 's',
-    TELEGRAM_BOT_TOKEN: 'TEST', TELEGRAM_BOT_USERNAME: 'CarAlertTestBot', TELEGRAM_API_BASE: `http://127.0.0.1:${tgPort}`,
+    TELEGRAM_BOT_TOKEN: 'TEST', TELEGRAM_BOT_USERNAME: 'CarAlertTestBot', REMINDER_COUNT: '3', REMINDER_INTERVAL_SECONDS: '5', TELEGRAM_API_BASE: `http://127.0.0.1:${tgPort}`,
   };
   server = spawn(process.execPath, ['src/index.js'], { env, stdio: ['ignore', 'pipe', 'pipe'] });
   server.stdout.on('data', (d) => process.env.VERBOSE && process.stdout.write('[srv] ' + d));
@@ -219,13 +219,36 @@ test('5. acknowledgement within the window cancels escalation (customer Telegram
 test('6. no acknowledgement → escalation: urgent Telegram to customer + alarm to admin with phone', { timeout: 40000 }, async () => {
   const id = pendingAlertIds[0];
   let a;
-  for (let i = 0; i < 300; i++) { a = (await api('GET', '/api/alerts/' + id, null, token)).body; if (a.escalationState === 'done') break; await sleep(100); }
-  assert.equal(a.escalationState, 'done');
+  for (let i = 0; i < 300; i++) { a = (await api('GET', '/api/alerts/' + id, null, token)).body; if (a.escalatedAt) break; await sleep(100); }
+  assert.ok(a.escalatedAt);
   const secs = (new Date(a.escalatedAt) - new Date(a.createdAt)) / 1000;
   assert.ok(secs >= 15 && secs < 20, 'escalated after ' + secs + 's');
   assert.ok(tgSent.some((m) => String(m.chat_id) === '1001' && /عاجل/.test(m.text) && m.text.includes(a.ref)));
   const alarm = outbox().find((m) => m.data.kind === 'escalation' && m.data.alertId === id);
   assert.ok(alarm); assert.equal(alarm.data.customerPhone, '+963944000111');
+});
+
+test('6b. urgent reminders repeat (3 total, every interval) and the admin is alarmed only once', { timeout: 40000 }, async () => {
+  const id = pendingAlertIds[0];
+  let a;
+  for (let i = 0; i < 300; i++) { a = (await api('GET', '/api/alerts/' + id, null, token)).body; if (a.escalationState === 'done') break; await sleep(100); }
+  assert.equal(a.escalationState, 'done'); assert.equal(a.escalationCount, 3);
+  const urgent = tgSent.filter((m) => String(m.chat_id) === '1001' && /عاجل/.test(m.text) && m.text.includes(a.ref));
+  assert.equal(urgent.length, 3); assert.match(urgent[2].text, /\(3\/3\)/);
+  assert.equal(outbox().filter((m) => m.data.kind === 'escalation' && m.data.alertId === id).length, 1);
+});
+
+test('6c. acknowledging after the first reminder stops further reminders', { timeout: 40000 }, async () => {
+  const r = await submit(carB, 'double_parked', {});
+  assert.equal(r.status, 201);
+  const a0 = (await api('GET', '/api/alerts?carId=' + carB.id, null, token)).body.find((x) => x.ref === r.body.ref);
+  let a;
+  for (let i = 0; i < 300; i++) { a = (await api('GET', '/api/alerts/' + a0.id, null, token)).body; if (a.escalatedAt) break; await sleep(100); }
+  await api('POST', `/api/alerts/${a0.id}/ack`, {}, token);
+  await sleep(7000);
+  a = (await api('GET', '/api/alerts/' + a0.id, null, token)).body;
+  assert.equal(a.escalationState, 'cancelled'); assert.equal(a.escalationCount, 1);
+  assert.equal(tgSent.filter((m) => /عاجل/.test(m.text) && m.text.includes(a.ref)).length, 1);
 });
 
 test('7. restarting the backend does not lose pending alerts', { timeout: 60000 }, async () => {
@@ -237,9 +260,9 @@ test('7. restarting the backend does not lose pending alerts', { timeout: 60000 
   const a0 = (await api('GET', '/api/alerts?carId=' + carB.id, null, token)).body.find((x) => x.ref === r.body.ref);
   assert.ok(a0, 'alert persisted');
   let a;
-  for (let i = 0; i < 300; i++) { a = (await api('GET', '/api/alerts/' + a0.id, null, token)).body; if (a.escalationState === 'done') break; await sleep(100); }
+  for (let i = 0; i < 300; i++) { a = (await api('GET', '/api/alerts/' + a0.id, null, token)).body; if (a.escalatedAt) break; await sleep(100); }
   assert.ok(a.notifyResult?.customerTelegram?.ok, 'initial telegram sent ' + JSON.stringify(a.notifyResult));
-  assert.equal(a.escalationState, 'done', 'escalation survived restart');
+  assert.ok(a.escalatedAt, 'escalation survived restart');
 });
 
 test('8. multiple cars and customers have separate histories and stats', async () => {

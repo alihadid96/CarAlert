@@ -11,7 +11,7 @@ import { sendTelegram, telegramAvailable } from '../services/telegram.js';
 export const alertJson = (a) => ({
   id: a.id, ref: a.ref, carId: a.car_id, carName: a.car_name, customerId: a.customer_id, customerName: a.customer_name, customerPhone: a.customer_phone, type: a.type, message: a.message,
   createdAt: a.created_at, acknowledgedAt: a.acknowledged_at, ackVia: a.ack_via,
-  escalationState: a.escalation_state, escalateAt: a.escalate_at, escalatedAt: a.escalated_at,
+  escalationState: a.escalation_state, escalateAt: a.escalate_at, escalatedAt: a.escalated_at, escalationCount: a.escalation_count,
   notifyResult: a.notify_result, escalationResult: a.escalation_result,
 });
 

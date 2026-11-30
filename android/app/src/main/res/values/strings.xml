@@ -151,7 +151,7 @@
     <string name="telegram_not_configured">بوت تيليجرام غير مهيأ على الخادم (TELEGRAM_BOT_TOKEN).</string>
     <string name="link_instructions">أرسل رابط التفعيل للزبون مرة واحدة. يفتحه ويضغط «Start» في تيليجرام، وبعدها تصله كل تنبيهات سياراته مجاناً.</string>
     <string name="link_scan_hint">أو دع الزبون يمسح هذا الكود بكاميرا هاتفه أمامك.</string>
-    <string name="link_share_message">مرحباً %1$s 👋\nلتصلك تنبيهات سيارتك من ملصق CarAlert افتح الرابط واضغط Start:\n%2$s</string>
+    <string name="link_share_message">مرحباً %1$s 👋\nلتصلك تنبيهات سيارتك من ملصق CarAlert افتح الرابط واضغط Start:\n%2$s\n\n🔔 بعد التفعيل ضع نغمة قوية مميزة لمحادثة البوت (اسم البوت ← الإشعارات ← النغمة) حتى تنتبه للتنبيه فوراً.</string>
     <string name="send_via_whatsapp">إرسال عبر واتساب</string>
     <string name="copied">تم النسخ</string>
     <string name="check_link_status">تحقق من حالة التفعيل</string>
@@ -160,7 +160,7 @@
     <string name="customer_not_linked_warning">الزبون لم يفعّل تيليجرام – لم يصله التنبيه!</string>
     <string name="customer_channel_title">كيف يصل التنبيه للزبون</string>
     <string name="customer_channel_desc">الزبون لا يحتاج أي تطبيق: يصله التنبيه مجاناً عبر بوت تيليجرام مع زر «تم الاطلاع».</string>
-    <string name="escalation_explain">إذا لم يضغط الزبون «تم الاطلاع» خلال هذه المدة: تصله رسالة عاجلة ثانية، ويصلك أنت إنذار مع رقمه لتتصل به.</string>
+    <string name="escalation_explain">إذا لم يضغط الزبون «تم الاطلاع» خلال هذه المدة: تصله رسالة عاجلة تتكرر كل 30 ثانية (3 مرات) حتى يضغط، ويصلك أنت إنذار مع رقمه.</string>
     <string name="admin_notifs_title">ما يصلك أنت (المدير)</string>
     <string name="admin_on_escalation">إنذار عند عدم اطلاع الزبون</string>
     <string name="admin_on_escalation_desc">إنذار قوي بملء الشاشة مع زر الاتصال بالزبون.</string>

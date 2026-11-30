@@ -151,7 +151,7 @@
     <string name="telegram_not_configured">Telegram bot is not configured on the server (TELEGRAM_BOT_TOKEN).</string>
     <string name="link_instructions">Send the activation link to the customer once. They open it and press “Start” in Telegram; after that all alerts for their cars reach them for free.</string>
     <string name="link_scan_hint">Or let the customer scan this code with their phone in front of you.</string>
-    <string name="link_share_message">Hi %1$s 👋\nTo receive alerts from your CarAlert car sticker, open this link and press Start:\n%2$s</string>
+    <string name="link_share_message">Hi %1$s 👋\nTo receive alerts from your CarAlert car sticker, open this link and press Start:\n%2$s\n\n🔔 After activating, set a loud custom tone for the bot chat (bot name → Notifications → Sound) so you notice alerts immediately.</string>
     <string name="send_via_whatsapp">Send via WhatsApp</string>
     <string name="copied">Copied</string>
     <string name="check_link_status">Check activation status</string>
@@ -160,7 +160,7 @@
     <string name="customer_not_linked_warning">Customer hasn\'t linked Telegram – the alert did not reach them!</string>
     <string name="customer_channel_title">How customers are notified</string>
     <string name="customer_channel_desc">Customers need no app: alerts reach them for free through the Telegram bot with an acknowledge button.</string>
-    <string name="escalation_explain">If the customer doesn\'t press “Seen” in time: they get a second urgent message, and you get an alarm with their number so you can call them.</string>
+    <string name="escalation_explain">If the customer doesn't press “Seen” in time: an urgent message repeats every 30 s (3 times) until they press it, and you get an alarm with their number.</string>
     <string name="admin_notifs_title">What you (the admin) receive</string>
     <string name="admin_on_escalation">Alarm when a customer doesn\'t respond</string>
     <string name="admin_on_escalation_desc">Loud full-screen alarm with a call-customer button.</string>
